@@ -471,6 +471,13 @@ export class CirSim {
         }
     }
 
+    async addComponentLine(line: string): Promise<void> {
+        const { RC_RETAIN } = this.loader.constructor;
+        await this.loader.readCircuit(line, RC_RETAIN);
+        this.needAnalyze();
+        this.repaint();
+    }
+
     dumpOptions(): string {
         let f = (this.menus.dotsCheckItem.getState()) ? 1 : 0;
         f |= (this.menus.smallGridCheckItem.getState()) ? 2 : 0;
