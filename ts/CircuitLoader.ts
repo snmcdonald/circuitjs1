@@ -59,12 +59,24 @@ export class CircuitLoader {
     static readonly RC_KEEP_MODELS  = 16;
 
     constructor(app: CirSim, sim: SimulationManager,
-                scopes: ScopeManager, menus: Menus) {
-        this.app   = app;
-        this.sim   = sim;
-        this.scopes = scopes;
-        this.menus = menus;
-    }
+            scopes: ScopeManager, menus: Menus) {
+    this.app    = app;
+    this.sim    = sim;
+    this.scopes = scopes;
+    this.menus  = menus;
+
+    (window as any).CircuitBridge = {
+        addLine: async (line: string) => {
+            const { RC_RETAIN } = this.constructor as typeof CircuitLoader;
+            await this.readCircuit(line, RC_RETAIN);
+            (this.sim as any).needAnalyze?.();
+            (this.sim as any).repaint?.();
+            (this.app as any).repaint?.();
+        },
+        importText: (text: string, subcircuitsOnly = false) =>
+            this.importCircuitFromText(text, subcircuitsOnly),
+    	};
+	}
 
     clearCircuit(): void {
 	WireRouter.lastRouter = null;
